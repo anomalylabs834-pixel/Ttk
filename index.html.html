@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Pöttyös – társkereső prototípus</title>
+<meta name="claude:search" content="Magyar nyelvű társkereső app prototípus. Profilokat lehet lapozni (like vagy kihagy), kölcsönös tetszés esetén match lesz, a matchekkel pedig csevegni lehet. Élénk lila és rózsaszín design, Tinderre hasonlít. Kitalált profilokkal működik, nem ment adatot.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#efe9ff;--card:#fff;--ink:#1e1633;--mute:#6b6185;--pink:#ff3d81;--mint:#12b886;--line:#d9d0f2;--me:#ff3d81;--them:#e4dcfa;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171126;--card:#241a3b;--ink:#f3eeff;--mute:#a79cc4;--line:#3a2d5c;--them:#33274f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171126;--card:#241a3b;--ink:#f3eeff;--mute:#a79cc4;--line:#3a2d5c;--them:#33274f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,-apple-system,sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:520px;height:100%;display:flex;flex-direction:column}
+header{padding:14px 18px 6px;font-weight:800;font-size:26px;letter-spacing:-.5px}
+header span{color:var(--pink)}
+main{flex:1;min-height:0;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;display:none;flex-direction:column;padding:8px 18px 12px;overflow-y:auto}
+.view.on{display:flex}
+nav{display:flex;border-top:1px solid var(--line);background:var(--card)}
+nav button{flex:1;padding:12px 0;background:none;border:0;color:var(--mute);font:600 15px inherit;font-family:inherit;cursor:pointer}
+nav button.on{color:var(--pink);box-shadow:inset 0 3px 0 var(--pink)}
+nav b{background:var(--pink);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-left:4px}
+#deck{flex:1;position:relative;min-height:340px;touch-action:none}
+.pcard{position:absolute;inset:0;border-radius:26px;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 10px 30px rgba(40,10,90,.25);user-select:none;cursor:grab}
+.pcard .em{position:absolute;top:8%;left:0;right:0;text-align:center;font-size:120px}
+.pcard .info{padding:60px 22px 22px;background:linear-gradient(transparent,rgba(20,8,40,.8))}
+.pcard h2{margin:0;font-size:32px;font-weight:800}
+.pcard p{margin:6px 0 10px;font-size:16px;line-height:1.35}
+.tags span{display:inline-block;background:rgba(255,255,255,.22);border-radius:99px;padding:4px 11px;margin:0 6px 6px 0;font-size:13px}
+.stamp{position:absolute;top:26px;font-weight:800;font-size:30px;border:4px solid;border-radius:12px;padding:2px 12px;opacity:0;transform:rotate(-12deg)}
+.stamp.l{left:20px;color:#7dffcf;border-color:#7dffcf}
+.stamp.n{right:20px;color:#ff9fbf;border-color:#ff9fbf;transform:rotate(12deg)}
+.btns{display:flex;justify-content:center;gap:34px;padding:16px 0 4px}
+.btns button{width:68px;height:68px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:30px;cursor:pointer}
+.btns .y{border-color:var(--mint)}.btns .x{border-color:var(--pink)}
+.empty{margin:auto;text-align:center;color:var(--mute);line-height:1.5}
+.empty button,.cta{margin-top:12px;background:var(--pink);color:#fff;border:0;border-radius:14px;padding:12px 20px;font:700 16px inherit;font-family:inherit;cursor:pointer}
+.row{display:flex;align-items:center;gap:14px;padding:12px;background:var(--card);border-radius:16px;margin-bottom:10px;cursor:pointer}
+.av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:28px;flex:none}
+.row small{display:block;color:var(--mute);margin-top:2px}
+#chat{padding:0}
+.chead{display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid var(--line)}
+.chead button{background:none;border:0;font-size:24px;color:var(--ink);cursor:pointer}
+#msgs{flex:1;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:78%;padding:9px 14px;border-radius:18px;line-height:1.35}
+.m.me{align-self:flex-end;background:var(--me);color:#fff;border-bottom-right-radius:5px}
+.m.th{align-self:flex-start;background:var(--them);border-bottom-left-radius:5px}
+.send{display:flex;gap:8px;padding:10px 18px;border-top:1px solid var(--line)}
+.send input,.f input,.f textarea{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px;font:16px inherit;font-family:inherit;width:100%}
+.send button{background:var(--pink);color:#fff;border:0;border-radius:14px;padding:0 18px;font:700 16px inherit;font-family:inherit}
+.f label{display:block;margin:14px 0 6px;font-weight:600}
+#pop{position:fixed;inset:0;background:rgba(20,8,40,.85);display:none;align-items:center;justify-content:center;flex-direction:column;color:#fff;text-align:center;padding:24px;z-index:9}
+#pop.on{display:flex}
+#pop .em{font-size:90px}#pop h2{font-size:38px;margin:8px 0}
+#pop button{margin:6px;padding:12px 22px;border-radius:14px;border:0;font:700 16px inherit;font-family:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>Pötty<span>ös</span></header>
+<main>
+ <section class="view on" id="v-d"><div id="deck"></div><div class="btns"><button class="x" onclick="swipe(false)" aria-label="Kihagyom">✕</button><button class="y" onclick="swipe(true)" aria-label="Tetszik">♥</button></div></section>
+ <section class="view" id="v-m"></section>
+ <section class="view" id="chat"><div class="chead"><button onclick="show('m')" aria-label="Vissza">‹</button><div class="av" id="cav" style="width:40px;height:40px;font-size:22px"></div><b id="cname"></b></div><div id="msgs"></div><div class="send"><input id="ci" placeholder="Írj valamit…" autocomplete="off"><button onclick="sendMsg()">Küldés</button></div></section>
+ <section class="view" id="v-p"><div class="f"><label for="pn">Neved</label><input id="pn" value="Dori"><label for="pb">Rövid bemutatkozás</label><textarea id="pb" rows="3">Szeretek edzeni és programozni tanulok.</textarea><button class="cta" onclick="saveMe()">Mentés</button><p id="ok" style="color:var(--mint);min-height:1.4em"></p><p style="color:var(--mute);font-size:14px;line-height:1.4">Ez egy prototípus: a profilok kitaláltak, és semmi nem kerül elmentésre, ha bezárod az oldalt.</p></div></section>
+</main>
+<nav><button id="n-d" class="on" onclick="show('d')">Felfedezés</button><button id="n-m" onclick="show('m')">Matchek<b id="cnt" hidden>0</b></button><button id="n-p" onclick="show('p')">Profilom</button></nav>
+</div>
+<div id="pop"><div class="em">💞</div><h2>Match!</h2><p id="pt"></p><button style="background:var(--pink);color:#fff" onclick="pop(0);open_(lastM)">Írok neki</button><button style="background:#fff;color:#1e1633" onclick="pop(0)">Lapozok tovább</button></div>
+<script>
+const P=[
+{id:1,n:'Lilla',a:21,e:'🎨',c:['#ff8fb1','#8a5cf6'],b:'Rajzolok, és a hétvégéket kávézókban töltöm.',t:['rajz','kávé','anime'],l:1,r:['Haha, tök jó! Te mit rajzolnál meg?','Szívesen megmutatom a rajzaimat 😊']},
+{id:2,n:'Bence',a:22,e:'🏋️',c:['#4cc9f0','#4361ee'],b:'Edzés reggel, filmek este. Karikázni tanulok.',t:['edzés','kalisztenika','filmek'],l:1,r:['Én is a karikákon tartok! Menni már a muscle up?','Edzés után mindig jól esik egy kebab 😄']},
+{id:3,n:'Réka',a:20,e:'📚',c:['#ffd166','#ef476f'],b:'Könyvmoly vagyok, a kedvenc könyvem sosem a legutóbbi.',t:['irodalom','teázás','túrázás'],l:0,r:['Szia!']},
+{id:4,n:'Marci',a:23,e:'🎮',c:['#06d6a0','#118ab2'],b:'Játékfejlesztést tanulok, éjszaka a legaktívabb vagyok.',t:['gaming','kódolás','pizza'],l:1,r:['Én is most tanulok kódolni, te mivel kezdtél?','Pizza vagy hamburger? Ez fontos kérdés 🍕']},
+{id:5,n:'Panni',a:21,e:'🎸',c:['#b5179e','#560bad'],b:'Gitározom egy zenekarban, a próbák keddenként vannak.',t:['zene','koncertek','festés'],l:0,r:['Szia!']},
+{id:6,n:'Dani',a:22,e:'🚴',c:['#f8961e','#f3722c'],b:'Biciklivel járom a Balaton körül, de szerintem a vízbe is beleesek.',t:['bringa','Balaton','grillezés'],l:1,r:['A Balaton télen is szép 🚴','Egyszer biciklizzünk együtt valahol!']}
+];
+let q=[...P],matches=[],cur=null,lastM=null,chats={};
+const $=id=>document.getElementById(id);
+function show(v){['d','m','p'].forEach(k=>{$('v-'+k).classList.toggle('on',k===v);$('n-'+k).classList.toggle('on',k===v)});$('chat').classList.remove('on');if(v==='m')renderM()}
+function av(p,s){return `<div class="av" style="background:linear-gradient(135deg,${p.c[0]},${p.c[1]})">${p.e}</div>`}
+function renderDeck(){const d=$('deck');d.innerHTML='';
+ if(!q.length){d.innerHTML='<div class="empty">Egyelőre ennyi profil volt.<br>Nézd meg a Matcheket, vagy próbáld újra!<br><button onclick="reset()">Újrakezdés</button></div>';$('v-d').querySelector('.btns').style.display='none';return}
+ $('v-d').querySelector('.btns').style.display='';
+ [...q.slice(0,2)].reverse().forEach((p,i,arr)=>{const top=i===arr.length-1;const c=document.createElement('div');c.className='pcard';c.style.background=`linear-gradient(160deg,${p.c[0]},${p.c[1]})`;
+ if(!top)c.style.transform='scale(.95) translateY(10px)';
+ c.innerHTML=`<div class="em">${p.e}</div><div class="stamp l">TETSZIK</div><div class="stamp n">NEM</div><div class="info"><h2>${p.n}, ${p.a}</h2><p>${p.b}</p><div class="tags">${p.t.map(x=>`<span>${x}</span>`).join('')}</div></div>`;
+ d.appendChild(c);if(top)drag(c)})}
+function drag(c){let x0=0,dx=0,on=false;
+ c.onpointerdown=e=>{on=true;x0=e.clientX;c.setPointerCapture(e.pointerId);c.style.transition='none'};
+ c.onpointermove=e=>{if(!on)return;dx=e.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;c.querySelector('.stamp.l').style.opacity=Math.max(0,dx/100);c.querySelector('.stamp.n').style.opacity=Math.max(0,-dx/100)};
+ c.onpointerup=()=>{on=false;if(Math.abs(dx)>100){swipe(dx>0)}else{c.style.transition='transform .2s';c.style.transform='';c.querySelectorAll('.stamp').forEach(s=>s.style.opacity=0)}dx=0}}
+function swipe(like){const c=$('deck').querySelector('.pcard:last-child');if(!c||!q.length)return;const p=q.shift();
+ c.style.transition='transform .3s,opacity .3s';c.style.transform=`translateX(${like?600:-600}px) rotate(${like?25:-25}deg)`;c.style.opacity=0;
+ setTimeout(()=>{if(like&&p.l){matches.push(p);chats[p.id]=[];lastM=p;$('pt').textContent=`Neked és ${p.n}nek is tetszett a másik profilja.`;pop(1);cnt()}renderDeck()},260)}
+function pop(on){$('pop').classList.toggle('on',!!on)}
+function cnt(){const b=$('cnt');b.hidden=!matches.length;b.textContent=matches.length}
+function renderM(){const v=$('v-m');if(!matches.length){v.innerHTML='<div class="empty">Még nincs match.<br>Lapozz a Felfedezésben, és ha kölcsönös a tetszés, itt fog megjelenni.</div>';return}
+ v.innerHTML=matches.map(p=>{const m=chats[p.id];const last=m.length?m[m.length-1].t:'Köszönj neki elsőként!';return `<div class="row" onclick="open_(P[${p.id-1}])">${av(p)}<div><b>${p.n}</b><small>${last}</small></div></div>`}).join('')}
+function open_(p){cur=p;['d','m','p'].forEach(k=>$('v-'+k).classList.remove('on'));$('chat').classList.add('on');$('cname').textContent=p.n;$('cav').style.background=`linear-gradient(135deg,${p.c[0]},${p.c[1]})`;$('cav').textContent=p.e;drawMsgs()}
+function drawMsgs(){const m=$('msgs');m.innerHTML=chats[cur.id].map(x=>`<div class="m ${x.me?'me':'th'}"></div>`).join('');[...m.children].forEach((el,i)=>el.textContent=chats[cur.id][i].t);m.scrollTop=m.scrollHeight}
+function sendMsg(){const i=$('ci'),t=i.value.trim();if(!t||!cur)return;const p=cur;chats[p.id].push({me:1,t});i.value='';drawMsgs();
+ const n=chats[p.id].filter(x=>x.me).length;setTimeout(()=>{chats[p.id].push({t:p.r[Math.min(n-1,p.r.length-1)]});if(cur===p)drawMsgs()},900)}
+$('ci').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg()});
+function saveMe(){$('ok').textContent='Mentve ✓';setTimeout(()=>$('ok').textContent='',1800)}
+function reset(){q=[...P].filter(p=>!matches.includes(p));if(!q.length)q=[...P];renderDeck()}
+renderDeck();
+</script>
+</body>
+</html>
